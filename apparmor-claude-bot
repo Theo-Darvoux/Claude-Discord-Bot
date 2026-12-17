@@ -1,0 +1,47 @@
+# AppArmor profile for the claude-bot container (load it on the host).
+#
+# Ubuntu 24.04+ restricts user namespaces in two ways, and both break
+# bubblewrap (the Bash sandbox) inside the container:
+#   - kernel.apparmor_restrict_unprivileged_userns=1: an "unconfined" process
+#     that creates a user namespace is moved to the unprivileged_userns
+#     profile, which denies every capability inside it ("setting up uid map:
+#     Permission denied", "loopback: Failed RTM_NEWADDR");
+#   - /etc/apparmor.d/bwrap-userns-restrict: a process that is unconfined, or
+#     runs under a profile in unconfined mode, and executes /usr/bin/bwrap
+#     gets the host's "bwrap" profile, and bwrap's children get
+#     "unpriv_bwrap", which also denies every capability. Claude Code's
+#     apply-seccomp helper then fails with "write /proc/self/setgroups
+#     (nested userns is capability-restricted ...): Permission denied".
+#
+# This profile is enforced (not flags=(unconfined)) but allows everything,
+# like Docker's own docker-default profile allows all file access. Programs
+# executed in the container inherit it instead of attaching to the host's
+# bwrap profile, and it allows user namespaces, so neither restriction
+# applies, for this container only.
+#
+# It confines nothing more than `apparmor=unconfined` did: the outer sandbox
+# is still seccomp-bwrap.json, cap_drop: ALL and no-new-privileges.
+# "capability," only matters inside the user namespaces bubblewrap creates.
+#
+# Install:  sudo install -m 0644 apparmor-claude-bot /etc/apparmor.d/claude-bot
+#           sudo apparmor_parser -r /etc/apparmor.d/claude-bot
+
+abi <abi/4.0>,
+include <tunables/global>
+
+profile claude-bot flags=(attach_disconnected,mediate_deleted) {
+  capability,
+  file,
+  network,
+  unix,
+  signal,
+  ptrace,
+  mqueue,
+  io_uring,
+  userns,
+  mount,
+  umount,
+  remount,
+  pivot_root,
+  dbus,
+}

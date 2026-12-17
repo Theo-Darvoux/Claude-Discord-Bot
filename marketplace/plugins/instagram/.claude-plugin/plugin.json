@@ -1,0 +1,6 @@
+{
+  "name": "instagram",
+  "description": "Instagram Direct channel for Claude Code (groups and DMs), through Instagram's private API (instagrapi).",
+  "version": "0.1.0",
+  "keywords": ["instagram", "messaging", "channel", "mcp"]
+}

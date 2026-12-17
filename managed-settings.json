@@ -1,0 +1,128 @@
+{
+  "model": "claude-sonnet-5-5",
+  "availableModels": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "enforceAvailableModels": true,
+  "env": {
+    "ANTHROPIC_SMALL_FAST_MODEL": "claude-haiku-5-5",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "claude-haiku-5-5",
+    "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+    "DISABLE_AUTOUPDATER": "1"
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "/opt/bot/statusline.sh"
+  },
+  "channelsEnabled": true,
+  "allowedChannelPlugins": [
+    {
+      "marketplace": "claude-bot",
+      "plugin": "discord"
+    },
+    {
+      "marketplace": "claude-bot",
+      "plugin": "instagram"
+    }
+  ],
+  "disableClaudeAiConnectors": true,
+  "autoMemoryEnabled": false,
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "autoAllowBashIfSandboxed": true,
+    "allowUnsandboxedCommands": false,
+    "enableWeakerNestedSandbox": true,
+    "network": {
+      "allowManagedDomainsOnly": true,
+      "allowedDomains": [
+        "*"
+      ],
+      "deniedDomains": [
+        "localhost",
+        "*.localhost",
+        "127.0.0.1",
+        "0.0.0.0",
+        "[::1]",
+        "::1"
+      ]
+    }
+  },
+  "allowManagedPermissionRulesOnly": true,
+  "allowManagedHooksOnly": true,
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "disableBypassPermissionsMode": "disable",
+    "disableAutoMode": "disable",
+    "allow": [
+      "mcp__plugin_discord_discord",
+      "mcp__plugin_instagram_instagram",
+      "Bash",
+      "Read",
+      "Glob",
+      "Grep",
+      "Edit(//workspace/**)",
+      "Edit(//tmp/**)",
+      "WebFetch",
+      "WebSearch",
+      "Agent",
+      "TodoWrite",
+      "Skill(in-this-town)"
+    ],
+    "deny": [
+      "Read(//proc/**)",
+      "Read(~/.claude/channels/discord/.env)",
+      "Read(~/.claude/channels/discord/vm-ssh/**)",
+      "Read(//run/vm-ssh/**)",
+      "Read(~/.claude/channels/instagram/.env)",
+      "Read(~/.claude/channels/instagram/config.json)",
+      "Read(//var/lib/claude-bot/instagram/**)",
+      "Read(~/.claude/.credentials.json)",
+      "Edit(~/.claude/**)",
+      "Edit(~/.claude.json)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(mcp__plugin_instagram_instagram__post|mcp__plugin_instagram_instagram__post_story|mcp__plugin_instagram_instagram__delete_post|mcp__plugin_instagram_instagram__edit_caption|mcp__plugin_instagram_instagram__edit_profile|mcp__plugin_instagram_instagram__set_profile_picture|mcp__plugin_discord_discord__edit_bot_profile|mcp__plugin_instagram_instagram__follow|mcp__plugin_instagram_instagram__answer_follow_request|mcp__plugin_instagram_instagram__remove_follower|mcp__plugin_discord_discord__community_managers)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/bot/guard-account.py"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__plugin_discord_discord__reply|mcp__plugin_discord_discord__send_dm|mcp__plugin_instagram_instagram__reply|mcp__plugin_instagram_instagram__send_dm|mcp__plugin_instagram_instagram__post|mcp__plugin_instagram_instagram__post_story|mcp__plugin_instagram_instagram__set_profile_picture|mcp__plugin_discord_discord__edit_bot_profile",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/bot/guard-reply.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__plugin_discord_discord__reply|mcp__plugin_discord_discord__edit_message|mcp__plugin_discord_discord__respond_interaction|mcp__plugin_discord_discord__send_dm",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/bot/suppress-embeds.py"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/bot/require-reply.py"
+          }
+        ]
+      }
+    ]
+  }
+}

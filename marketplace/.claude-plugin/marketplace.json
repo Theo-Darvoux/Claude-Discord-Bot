@@ -1,0 +1,18 @@
+{
+  "name": "claude-bot",
+  "owner": {
+    "name": "claude-bot (local)"
+  },
+  "plugins": [
+    {
+      "name": "discord",
+      "description": "Discord channel for Claude Code, based on Anthropic's official plugin (claude-plugins-official@fd30cee3) with interactive components, ephemeral replies, polls, votes, reminders, history search and image tools.",
+      "source": "./plugins/discord"
+    },
+    {
+      "name": "instagram",
+      "description": "Instagram Direct channel for Claude Code (group chats and DMs) through Instagram's private API (instagrapi), run by a Python worker.",
+      "source": "./plugins/instagram"
+    }
+  ]
+}

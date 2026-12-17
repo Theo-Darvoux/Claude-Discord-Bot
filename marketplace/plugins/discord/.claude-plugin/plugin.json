@@ -1,0 +1,11 @@
+{
+  "name": "discord",
+  "description": "Discord channel for Claude Code with interactive components (buttons, selects, modals), ephemeral replies and polls. Based on the official discord plugin.",
+  "version": "0.0.4-claudebot.2",
+  "keywords": [
+    "discord",
+    "messaging",
+    "channel",
+    "mcp"
+  ]
+}
