@@ -72,7 +72,7 @@ Chaque clic déclenche un tour de Claude : compte quelques secondes de latence p
    Remplis `CLAUDE_CODE_OAUTH_TOKEN`, `DISCORD_BOT_TOKEN` et `DISCORD_ALLOWED_USERS` (ton ID Discord). Pour récupérer un ID : active le mode développeur dans Discord, puis clic droit > Copier l'identifiant.
 4. **Profil AppArmor** (hôte Ubuntu 24.04 ou plus récent). Sans lui, la sandbox Bash échoue avec `setting up uid map: Permission denied`, `loopback: Failed RTM_NEWADDR` ou `apply-seccomp: write /proc/self/setgroups ... Permission denied`. L'hôte refuse les capabilities dans les user namespaces aux processus non confinés (`kernel.apparmor_restrict_unprivileged_userns=1`) et aux enfants de `/usr/bin/bwrap` (profil `bwrap-userns-restrict`). Le profil `claude-bot` autorise tout, mais comme il est appliqué, ces deux règles ne touchent plus le conteneur.
    ```sh
-   sudo install -m 0644 apparmor-claude-bot /etc/apparmor.d/claude-bot
+   sudo install -m 0644 config/apparmor-claude-bot /etc/apparmor.d/claude-bot
    sudo apparmor_parser -r /etc/apparmor.d/claude-bot
    ```
    Le profil est chargé à chaque démarrage depuis `/etc/apparmor.d`. Sur un hôte sans AppArmor, remplace `apparmor=claude-bot` par `apparmor=unconfined` dans `compose.yaml`.
@@ -249,7 +249,7 @@ Bash hors sandbox est interdit (`allowUnsandboxedCommands: false`). Si la sandbo
 
 **Le compromis.** Pour que bubblewrap fonctionne dans Docker, le conteneur tourne avec :
 - un profil seccomp = profil Docker par défaut (moby v28.3.3) + `clone`, `unshare`, `mount`, `umount2`, `pivot_root`, `setns` ;
-- le profil AppArmor `claude-bot` (`apparmor-claude-bot`), qui autorise tout, user namespaces compris, sans tomber sous les restrictions d'Ubuntu ;
+- le profil AppArmor `claude-bot` (`config/apparmor-claude-bot`), qui autorise tout, user namespaces compris, sans tomber sous les restrictions d'Ubuntu ;
 - avec `systempaths=unconfined`.
 
 Ça élargit la surface d'attaque du noyau de l'hôte, surtout via les user namespaces, en échange de l'isolation des commandes à l'intérieur.

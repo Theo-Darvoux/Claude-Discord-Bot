@@ -52,7 +52,7 @@ RUN pip3 install --no-cache-dir --break-system-packages "instagrapi==${INSTAGRAP
 
 # Meme templates: imgflip's 100 most used, baked in so the sandbox needs no
 # network for them (`python3 /opt/bot/meme.py list`).
-COPY meme.py /opt/bot/meme.py
+COPY tools/meme.py /opt/bot/meme.py
 RUN chmod 0755 /opt/bot/meme.py \
     && python3 /opt/bot/meme.py fetch-templates /opt/memes \
     && chmod -R a+rX /opt/memes
@@ -137,9 +137,9 @@ RUN npm install -g --no-fund --no-audit "@anthropic-ai/claude-code@${CLAUDE_CODE
 RUN chmod 0711 /usr/local/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe /usr/local/bin/bun /usr/bin/ssh
 
 # Policy files are owned by root and read-only for the bot user.
-COPY managed-settings.json /etc/claude-code/managed-settings.json
-COPY guard-reply.sh guard-account.py entrypoint.sh firewall.sh statusline.sh build-access.sh suppress-embeds.py require-reply.py transcribe.py watch.py meme.py /opt/bot/
-COPY system-prompt.md /opt/bot/system-prompt.md
+COPY config/managed-settings.json /etc/claude-code/managed-settings.json
+COPY hooks/ scripts/ tools/ /opt/bot/
+COPY config/system-prompt.md /opt/bot/system-prompt.md
 # Local marketplace holding the Discord plugin (official plugin + interactive
 # components, see marketplace/plugins/discord/server.ts). Claude Code runs a
 # directory marketplace's plugin from its source folder, and the plugin's

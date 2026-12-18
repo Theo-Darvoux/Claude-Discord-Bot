@@ -49,12 +49,12 @@ services:
       # Inner sandbox: Claude Code runs every Bash command in bubblewrap
       # (own PID, network and mount namespaces). Docker's defaults forbid
       # that, so: Docker's default seccomp profile plus the namespace
-      # syscalls (seccomp-bwrap.json), the claude-bot AppArmor profile
-      # (apparmor-claude-bot: allows everything, but as an enforced profile,
+      # syscalls (config/seccomp-bwrap.json), the claude-bot AppArmor profile
+      # (config/apparmor-claude-bot: allows everything, but as an enforced profile,
       # so Ubuntu's userns restrictions and its bwrap profile do not apply
       # inside the container), and an unmasked /proc so a fresh one can be
       # mounted. The profile must be loaded on the host first (see README).
-      - seccomp=./seccomp-bwrap.json
+      - seccomp=./config/seccomp-bwrap.json
       - apparmor=claude-bot
       - systempaths=unconfined
     pids_limit: 512
